@@ -46,6 +46,30 @@ export function normalizeSyncIntervalSeconds(value) {
         : DEFAULT_SYNC_INTERVAL_SECONDS;
 }
 
+// Extensions of the local files uploaded to CouchDB; config.json `uploadExtensions`
+// replaces the list. Remote files of any extension are always downloaded.
+const DEFAULT_UPLOAD_EXTENSIONS = ['.md', '.png', '.jpg', '.jpeg', '.gif', '.pdf'];
+let UPLOAD_EXTENSIONS = [...DEFAULT_UPLOAD_EXTENSIONS];
+
+export function normalizeUploadExtensions(value) {
+    if (value === undefined || value === null) return [...DEFAULT_UPLOAD_EXTENSIONS];
+    if (!Array.isArray(value)) {
+        throw new Error('uploadExtensions must be a list of file extensions, e.g. [".md", ".base"]');
+    }
+    const extensions = value.map((item) => {
+        const extension = typeof item === 'string' ? item.trim().toLowerCase() : '';
+        if (!/^\.?[a-z0-9]+$/.test(extension)) {
+            throw new Error(`uploadExtensions: invalid extension ${JSON.stringify(item)}`);
+        }
+        return extension.startsWith('.') ? extension : `.${extension}`;
+    });
+    return [...new Set(extensions)];
+}
+
+export function hasUploadExtension(filePath, extensions) {
+    return extensions.includes(path.extname(filePath).toLowerCase());
+}
+
 let remoteUrl = null;
 let authUrl = null;
 async function configureRemote() {
@@ -67,6 +91,7 @@ async function configureRemote() {
     E2EE_ENABLED = !!loadedSettings.e2ee?.enabled;
     E2EE_PASSPHRASE = loadedSettings.e2ee?.passphrase ?? '';
     SYNC_INTERVAL_MS = normalizeSyncIntervalSeconds(loadedSettings.syncIntervalSeconds) * 1000;
+    UPLOAD_EXTENSIONS = normalizeUploadExtensions(loadedSettings.uploadExtensions);
 }
 
 // Crypto constants
@@ -363,6 +388,7 @@ class HeadlessSync {
         console.log('Initializing LiveSync-compatible sync...');
         console.log(`Vault path: ${VAULT_PATH}`);
         console.log(`Remote DB: ${remoteUrl}`);
+        console.log(`Uploaded extensions: ${UPLOAD_EXTENSIONS.join(', ') || 'none'}`);
         
         await loadState();
         
@@ -527,8 +553,7 @@ class HeadlessSync {
                     const subFiles = await walk(fullPath, relativePath);
                     results.push(...subFiles);
                 } else {
-                    const ext = path.extname(file.name).toLowerCase();
-                    if (['.md', '.png', '.jpg', '.jpeg', '.gif', '.pdf'].includes(ext)) {
+                    if (hasUploadExtension(file.name, UPLOAD_EXTENSIONS)) {
                         results.push(relativePath);
                     }
                 }

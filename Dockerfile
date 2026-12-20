@@ -1,5 +1,7 @@
+# Note: Currently need 23.11.0/v22.15.0 because of execve in the scripts below.
 ARG NODEVER=lts
-FROM docker.io/library/node:${NODEVER}-slim
+# Can't use alpine because need bash for bounce
+FROM docker.io/library/node:${NODEVER}-alpine
 
 WORKDIR /app
 COPY package.json package-lock.json .
@@ -11,12 +13,10 @@ COPY src/ src/
 # TODO: Use user-specific $HOME
 RUN --mount=type=cache,dst=/root/.npm --mount=type=tmpfs,dst=/tmp npm ci --omit=dev
 
-COPY --chmod=+rx <<"EOF" /usr/local/bin/obsidian-sync
-#!/usr/bin/bash
-cd /app
-exec node /app/src/sync.mjs "$@"
-EOF
+COPY --chmod=+rx container/livesync.js /usr/local/bin/livesync
+COPY --chmod=+rx container/entrypoint.js /usr/local/bin/docker-entrypoint
 
 ENV LIVESYNC_CONFIG=/etc/livesync.json
 ENV LIVESYNC_STATE=/var/run/livesync-state.json
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint"]
 CMD ["obsidian-sync", "--daemon"]

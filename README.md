@@ -93,6 +93,23 @@ After running `npm run setup`, config is saved to `config.json`:
 }
 ```
 
+`uploadExtensions` (optional) lists the extensions of the local files uploaded to
+CouchDB. Without it, `src/sync.mjs` uploads `.md`, `.png`, `.jpg`, `.jpeg`, `.gif` and
+`.pdf` (`sync-livesync-compatible.mjs` also `.tex`, `.log` and `.aux`). The list replaces
+the default one, so include every extension you need, for example to also upload
+Obsidian Bases and Canvas files:
+
+```json
+"uploadExtensions": [".md", ".png", ".jpg", ".jpeg", ".gif", ".pdf", ".base", ".canvas"]
+```
+
+Files of any extension are always downloaded from CouchDB. The daemon fails to start if
+the list is not an array of extensions such as `".base"` or `"base"`.
+
+`statePath` (optional) is where the sync state is kept, absolute or relative to the
+directory of `config.json`. Without it, it is `sync-state.json` next to the script. If the
+state is lost, every local file is uploaded again, so keep it on persistent storage.
+
 **Important:** Keep `config.json` secure! It contains your CouchDB credentials.
 
 ---
@@ -167,6 +184,7 @@ This tool implements the same sync protocol as the official Obsidian LiveSync pl
 2. Check logs: `journalctl -u obsidian-sync -f`
 3. Verify CouchDB credentials
 4. Ensure E2EE settings match your other devices
+5. Files created on this machine are uploaded only if their extension is in `uploadExtensions` (see Configuration)
 
 ### E2EE passphrase mismatch
 

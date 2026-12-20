@@ -10,5 +10,6 @@
     "enabled": false,
     "passphrase": ""
   },
-  "syncIntervalSeconds": 30
+  "syncIntervalSeconds": 30,
+  "uploadExtensions": [".md", ".png", ".jpg", ".jpeg", ".gif", ".pdf"]
 }

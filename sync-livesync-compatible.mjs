@@ -53,6 +53,30 @@ if (PULL_ONLY) {
     console.log('⚠️  PULL-ONLY MODE ENABLED - Uploads disabled');
 }
 
+// Extensions of the local files uploaded to CouchDB; config.json `uploadExtensions`
+// replaces the list. Remote files of any extension are always downloaded.
+const DEFAULT_UPLOAD_EXTENSIONS = ['.md', '.png', '.jpg', '.jpeg', '.gif', '.pdf', '.tex', '.log', '.aux'];
+let UPLOAD_EXTENSIONS = [...DEFAULT_UPLOAD_EXTENSIONS];
+
+export function normalizeUploadExtensions(value) {
+    if (value === undefined || value === null) return [...DEFAULT_UPLOAD_EXTENSIONS];
+    if (!Array.isArray(value)) {
+        throw new Error('uploadExtensions must be a list of file extensions, e.g. [".md", ".base"]');
+    }
+    const extensions = value.map((item) => {
+        const extension = typeof item === 'string' ? item.trim().toLowerCase() : '';
+        if (!/^\.?[a-z0-9]+$/.test(extension)) {
+            throw new Error(`uploadExtensions: invalid extension ${JSON.stringify(item)}`);
+        }
+        return extension.startsWith('.') ? extension : `.${extension}`;
+    });
+    return [...new Set(extensions)];
+}
+
+export function hasUploadExtension(filePath, extensions) {
+    return extensions.includes(path.extname(filePath).toLowerCase());
+}
+
 let remoteUrl = null;
 let authUrl = null;
 async function configureRemote() {
@@ -71,6 +95,8 @@ async function configureRemote() {
     E2EE_ENABLED = !!loadedSettings.e2ee?.enabled;
     E2EE_PASSPHRASE = loadedSettings.e2ee?.passphrase ?? '';
     SYNC_INTERVAL_MS = normalizeSyncIntervalSeconds(loadedSettings.syncIntervalSeconds) * 1000;
+    UPLOAD_EXTENSIONS = normalizeUploadExtensions(loadedSettings.uploadExtensions);
+    stateFile = resolveStatePath(loadedSettings.statePath);
 }
 
 // Crypto constants
@@ -90,7 +116,18 @@ const EntryTypes = {
 };
 
 // State management
-const stateFile = path.join(__dirname, 'sync-state.json');
+const DEFAULT_STATE_FILE = path.join(__dirname, 'sync-state.json');
+let stateFile = DEFAULT_STATE_FILE;
+
+// config.json `statePath`: where the sync state is kept, absolute or relative to the
+// directory of config.json. A container keeps it on a volume, outside the code.
+export function resolveStatePath(value) {
+    if (value === undefined || value === null) return DEFAULT_STATE_FILE;
+    if (typeof value !== 'string' || !value.trim()) {
+        throw new Error('statePath must be a file path, e.g. "/data/sync-state.json"');
+    }
+    return path.resolve(path.dirname(settingsPath), value.trim());
+}
 let syncState = { lastSeq: null, localFiles: {} };
 
 async function loadState() {
@@ -289,6 +326,8 @@ class HeadlessSync {
         console.log('Initializing LiveSync-compatible sync...');
         console.log(`Vault path: ${VAULT_PATH}`);
         console.log(`Remote DB: ${remoteUrl}`);
+        console.log(`Uploaded extensions: ${UPLOAD_EXTENSIONS.join(', ') || 'none'}`);
+        console.log(`State file: ${stateFile}`);
         
         await loadState();
         
@@ -439,8 +478,7 @@ class HeadlessSync {
                     const subFiles = await walk(fullPath, relativePath);
                     results.push(...subFiles);
                 } else {
-                    const ext = path.extname(file.name).toLowerCase();
-                    if (['.md', '.png', '.jpg', '.jpeg', '.gif', '.pdf', '.tex', '.log', '.aux'].includes(ext)) {
+                    if (hasUploadExtension(file.name, UPLOAD_EXTENSIONS)) {
                         results.push(relativePath);
                     }
                 }

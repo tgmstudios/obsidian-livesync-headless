@@ -1,0 +1,35 @@
+name: Container
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - 'master'
+    tags:
+      - 'v*'
+  pull_request:
+
+jobs:
+  build:
+    uses: docker/github-builder/.github/workflows/build.yml@v1
+    permissions:
+      contents: read # to fetch the repository content
+      id-token: write # for signing attestations and cache entries with GitHub OIDC
+    with:
+      output: image
+      push: ${{ github.event_name != 'pull_request' }}
+      meta-images: ghcr.io/${{ github.repository }}
+      # Build multiplatform, namely for ARM
+      setup-qemu: true
+      # For some reason, it doesn't automatically build for all available platforms
+      # See https://qwertyuiop.ninja/2026/03/18/oci-platforms.html for explanation
+      # This list is based on the platforms in the node:lts-alpine image
+      platforms: linux/amd64,linux/arm64
+      # linx/arm64 is v8 by default
+    secrets:
+      registry-auths: |
+        - registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}

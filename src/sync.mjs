@@ -7,13 +7,15 @@ import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import crypto from 'crypto';
+import process from 'node:process';
+
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Load settings lazily so utility exports can be tested without a live config.
 // This is the same config.json produced by `npm run setup` (see src/setup.mjs),
 // at the project root - not a separate src/settings.json.
-const settingsPath = path.join(__dirname, '..', 'config.json');
+const settingsPath = process.env.LIVESYNC_CONFIG ?? path.join(__dirname, '..', 'config.json');
 let settings;
 async function loadSettings() {
     if (settings) return settings;
@@ -88,7 +90,7 @@ const EntryTypes = {
 };
 
 // State management
-const stateFile = path.join(__dirname, 'sync-state.json');
+const stateFile = process.env.LIVESYNC_STATE ?? path.join(__dirname, 'sync-state.json');
 let syncState = { lastSeq: null, localFiles: {} };
 
 async function loadState() {

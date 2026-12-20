@@ -5,9 +5,10 @@ import readline from 'readline';
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import process from 'node:process';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const configPath = path.join(__dirname, '..', 'config.json');
+const configPath = process.env.LIVESYNC_CONFIG ?? path.join(__dirname, '..', 'config.json');
 
 const rl = readline.createInterface({
     input: process.stdin,

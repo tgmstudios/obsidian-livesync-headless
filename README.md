@@ -185,6 +185,21 @@ ls -la ~/obsidian/vault
 
 ---
 
+## Container
+
+This is also published as a container image, `ghcr.io/tgmstudios/obsidian-livesync-headless`, which accepts the following environment variables:
+
+* `LIVESYNC_CONFIG`: Location of the configuration file
+* `LIVESYNC_STATE`: Location of the sync state file
+* `LIVESYNC_VAULT_PATH`: Path to vault (Same as config `vaultPath`)
+* `LIVESYNC_COUCHDB`: URL to CouchDB (Same as config `couchdb`)
+* `LIVESYNC_E2EE`: Passphrase for E2EE (disabled if omitted or empty, same as config `e2ee`)
+* `LIVESYNC_SYNC_INTERVAL`: The sync interval (same as config `syncIntervalSeconds`)
+
+Any environment variable (except `LIVESYNC_CONFIG` and `LIVESYNC_STATE`) can also be suffixed with `__FILE` (eg, `LIVESYNC_COUCHDB__FILE`) to read the value from the given file, good for secrets.
+
+---
+
 ## Development
 
 ### Run in dev mode

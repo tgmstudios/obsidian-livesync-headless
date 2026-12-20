@@ -9,7 +9,6 @@ COPY package.json package-lock.json .
 # We're being very specific about what we're copying because this project
 # includes a lot of cruft that's not necessary in the container.
 COPY src/ src/
-# TODO: Do `npm ci`-like install
 # TODO: Use user-specific $HOME
 RUN --mount=type=cache,dst=/root/.npm --mount=type=tmpfs,dst=/tmp npm ci --omit=dev
 

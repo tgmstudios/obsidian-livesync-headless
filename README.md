@@ -106,6 +106,10 @@ Obsidian Bases and Canvas files:
 Files of any extension are always downloaded from CouchDB. The daemon fails to start if
 the list is not an array of extensions such as `".base"` or `"base"`.
 
+`statePath` (optional) is where the sync state is kept, absolute or relative to the
+directory of `config.json`. Without it, it is `sync-state.json` next to the script. If the
+state is lost, every local file is uploaded again, so keep it on persistent storage.
+
 **Important:** Keep `config.json` secure! It contains your CouchDB credentials.
 
 ---

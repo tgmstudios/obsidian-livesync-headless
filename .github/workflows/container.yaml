@@ -23,6 +23,11 @@ jobs:
       meta-images: ghcr.io/${{ github.repository }}
       # Build multiplatform, namely for ARM
       setup-qemu: true
+      # For some reason, it doesn't automatically build for all available platforms
+      # See https://qwertyuiop.ninja/2026/03/18/oci-platforms.html for explanation
+      # This list is based on the platforms in the node:lts-alpine image
+      platforms: linux/amd64,linux/arm64
+      # linx/arm64 is v8 by default
     secrets:
       registry-auths: |
         - registry: ghcr.io

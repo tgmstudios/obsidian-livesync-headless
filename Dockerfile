@@ -18,4 +18,4 @@ COPY --chmod=+rx container/entrypoint.js /usr/local/bin/docker-entrypoint
 ENV LIVESYNC_CONFIG=/etc/livesync.json
 ENV LIVESYNC_STATE=/var/run/livesync-state.json
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint"]
-CMD ["obsidian-sync", "--daemon"]
+CMD ["livesync", "--daemon"]

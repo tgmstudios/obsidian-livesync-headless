@@ -20,7 +20,7 @@ try {
     // do nothing
 }
 const DEFAULT_CONFIG = {
-    "couchdb": {},
+    "couchDB": {},
     "e2ee": {
         "enabled": false,
         "passphrase": ""
@@ -48,12 +48,12 @@ if (val = await _read_val("LIVESYNC_VAULT_PATH")) {
 if (val = await _read_val("LIVESYNC_COUCHDB")) {
     const couchurl = new URL(val);
     // livesync does `${couchUri}/${couchDb}`
-    config.couchdb.uri = couchurl.origin;
+    config.couchDB.uri = couchurl.origin;
     // This .slice works in this case because pathname either starts with `/` or
     // is empty.
-    config.couchdb.database = couchurl.pathname.slice(1);
-    config.couchdb.username = couchurl.username;
-    config.couchdb.password = couchurl.password;
+    config.couchDB.database = couchurl.pathname.slice(1);
+    config.couchDB.username = couchurl.username;
+    config.couchDB.password = couchurl.password;
 }
 
 if ((val = await _read_val("LIVESYNC_E2EE")) !== null) {

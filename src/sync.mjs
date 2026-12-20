@@ -92,6 +92,7 @@ async function configureRemote() {
     E2EE_PASSPHRASE = loadedSettings.e2ee?.passphrase ?? '';
     SYNC_INTERVAL_MS = normalizeSyncIntervalSeconds(loadedSettings.syncIntervalSeconds) * 1000;
     UPLOAD_EXTENSIONS = normalizeUploadExtensions(loadedSettings.uploadExtensions);
+    stateFile = resolveStatePath(loadedSettings.statePath);
 }
 
 // Crypto constants
@@ -113,7 +114,18 @@ const EntryTypes = {
 };
 
 // State management
-const stateFile = path.join(__dirname, 'sync-state.json');
+const DEFAULT_STATE_FILE = path.join(__dirname, 'sync-state.json');
+let stateFile = DEFAULT_STATE_FILE;
+
+// config.json `statePath`: where the sync state is kept, absolute or relative to the
+// directory of config.json. A container keeps it on a volume, outside the code.
+export function resolveStatePath(value) {
+    if (value === undefined || value === null) return DEFAULT_STATE_FILE;
+    if (typeof value !== 'string' || !value.trim()) {
+        throw new Error('statePath must be a file path, e.g. "/data/sync-state.json"');
+    }
+    return path.resolve(path.dirname(settingsPath), value.trim());
+}
 let syncState = { lastSeq: null, localFiles: {} };
 
 async function loadState() {
@@ -389,6 +401,7 @@ class HeadlessSync {
         console.log(`Vault path: ${VAULT_PATH}`);
         console.log(`Remote DB: ${remoteUrl}`);
         console.log(`Uploaded extensions: ${UPLOAD_EXTENSIONS.join(', ') || 'none'}`);
+        console.log(`State file: ${stateFile}`);
         
         await loadState();
         
